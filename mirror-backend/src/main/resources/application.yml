@@ -1,0 +1,80 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/mirror_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  redis:
+    host: localhost
+    port: 6379
+
+  batch:
+    job:
+      enabled: false  # Do not run all jobs on startup
+    jdbc:
+      initialize-schema: always  # Auto-creates spring batch tables
+
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: never
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: llama3.2
+    openai:
+      base-url: https://api.groq.com/openai
+      api-key: ${GROQ_API_KEY:}
+      chat:
+        options:
+          model: llama-3.3-70b-versatile
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Security / JWT configurations
+app:
+  jwt:
+    expiration-ms: 3600000 # 1 hour
+    refresh-expiration-ms: 604800000 # 7 days
+    # In dev, we can generate a temporary RSA key pair, but in prod we use file paths
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:}
+  aes:
+    # Key for encrypting journal entries at rest
+    encryption-key: ${JOURNAL_ENCRYPTION_KEY:temp-encryption-key-32-chars-xyz}

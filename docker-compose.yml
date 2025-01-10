@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mirror-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: mirror_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: mirror-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+
+#  ollama:
+#    image: ollama/ollama:latest
+#    container_name: mirror-ollama
+#    ports:
+#      - "11434:11434"
+#    volumes:
+#      - ollama_data:/root/.ollama
+#    restart: always
+
+volumes:
+  postgres_data:
+  redis_data:
+#  ollama_data:
